@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Blinking Popup over Fullscreen Background</title>
+  <style>
+    /* -----------------------------
+       Simple, single-file demo.
+       Replace the image URLs below with your own files.
+       -----------------------------*/
+
+    :root{
+      /* adjust blink duration (2s - 3s recommended) */
+      --blink-duration: 2.6s;
+      /* where in the cycle the popup becomes visible (in percent) */
+      --visible-start: 86%;
+      --visible-end: 90%;
+      /* popup max width */
+      --popup-size: 220px;
+    }
+
+    html,body{height:100%;margin:0;font-family:system-ui,Segoe UI,Roboto,Arial}
+
+    /* Fullscreen background using an image */
+    .bg{
+      position:fixed;inset:0;z-index:0;
+      background-image: url("pages-feed.png"); /* <-- replace with your background image */
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      filter: none; /* you can add blur/brightness if you want */
+    }
+
+    /* Dim layer if you want the popup to pop more */
+    .overlay{
+      position:fixed;inset:0;z-index:1;pointer-events:none;
+      background:rgba(0,0,0,0.22);
+      mix-blend-mode: normal;
+    }
+
+    /* Popup container */
+    .popup{
+      position:fixed;left:50%;top:18%;transform:translateX(-50%);
+      z-index:2;display:flex;align-items:center;justify-content:center;
+      width:var(--popup-size);width:30%;height:auto;
+      pointer-events:auto; /* allow clicks if needed */
+      will-change:opacity,transform;
+      /* animation controls the "blink" */
+      animation: blink 7s infinite;
+    }
+
+    .popup img{display:block;max-width:100%;height:auto;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.35)}
+
+    /* Keyframes: keep popup hidden most of the cycle, briefly show it */
+    @keyframes blink {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 0; }
+}
+      calc(var(--visible-start) + 0.1%) { opacity: 1; transform: translateY(0) scale(1); }
+      calc(var(--visible-end)) { opacity: 1; transform: translateY(0) scale(1); }
+      calc(var(--visible-end) + 0.5%) , 100% { opacity: 0; transform: translateY(-6px) scale(0.98); }
+    }
+
+    /* Responsive tweak for small screens */
+    @media (max-width:480px){
+      :root{--popup-size:160px}
+      .popup{top:12%}
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Fullscreen background element -->
+  <div class="bg" aria-hidden="true"></div>
+
+  <!-- Optional dim overlay (change opacity or remove if you don't want it) -->
+  <div class="overlay" aria-hidden="true"></div>
+
+  <!-- Popup (replace popup.png with your small image) -->
+  <div class="popup" role="dialog" aria-label="Popup">
+    <a href="https://example.com" target="_blank" style="display:block">
+      <a href="https://example.com" target="_blank" style="display:block"><img src="482321674_9432650323483702_3152466541881301608_n.jpg" alt="Popup" /></a>
+    </a>
+  </div>
+
+  <!-- Small script to let you toggle animation from console and to prevent animation on prefers-reduced-motion -->
+  <script>
+    // Disable animation for users who prefer reduced motion
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mq.matches) {
+      document.querySelector('.popup').style.animation = 'none';
+      document.querySelector('.popup').style.opacity = '1';
+    }
+
+    // Expose a small API for runtime tweaking (open devtools and try: setBlinkDuration(3))
+    window.setBlinkDuration = (seconds) => {
+      document.documentElement.style.setProperty('--blink-duration', seconds + 's');
+    };
+    window.setVisibleWindow = (startPercent, endPercent) => {
+      document.documentElement.style.setProperty('--visible-start', startPercent + '%');
+      document.documentElement.style.setProperty('--visible-end', endPercent + '%');
+    };
+  </script>
+</body>
+</html>
